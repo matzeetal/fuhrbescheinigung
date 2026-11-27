@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#1d2733"/>
+  <!-- Blatt -->
+  <rect x="112" y="58" width="288" height="270" rx="22" fill="#ffffff"/>
+  <rect x="146" y="96" width="170" height="24" rx="12" fill="#1d2733"/>
+  <rect x="146" y="146" width="220" height="13" rx="6.5" fill="#a3afbb"/>
+  <rect x="146" y="178" width="220" height="13" rx="6.5" fill="#a3afbb"/>
+  <rect x="146" y="210" width="150" height="13" rx="6.5" fill="#a3afbb"/>
+  <!-- Kipper -->
+  <g fill="#f5b400">
+    <path d="M58 286 H300 L282 372 H76 Z"/>
+    <path d="M312 300 H386 L438 352 H452 V404 H312 Z"/>
+    <rect x="58" y="376" width="394" height="30" rx="8"/>
+  </g>
+  <path d="M330 316 H380 L414 352 H330 Z" fill="#1d2733"/>
+  <g fill="#1d2733" stroke="#f5b400" stroke-width="15">
+    <circle cx="128" cy="418" r="34"/>
+    <circle cx="212" cy="418" r="34"/>
+    <circle cx="384" cy="418" r="34"/>
+  </g>
+  <g fill="#f5b400">
+    <circle cx="128" cy="418" r="9"/>
+    <circle cx="212" cy="418" r="9"/>
+    <circle cx="384" cy="418" r="9"/>
+  </g>
+</svg>

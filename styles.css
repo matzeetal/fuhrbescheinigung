@@ -1,0 +1,263 @@
+/* Fuhrbescheinigung – Aussehen. Große Knöpfe, gut lesbar auch in der Sonne. */
+:root {
+  --bg: #eef1f4;
+  --karte: #ffffff;
+  --text: #111827;
+  --text2: #4b5563;
+  --linie: #d3d9e0;
+  --feld: #f7f9fb;
+  --kopf: #1d2733;
+  --kopf-text: #ffffff;
+  --akzent: #f5b400;
+  --akzent-text: #17130a;
+  --akzent-hell: #fff4cc;
+  --gut: #157f3b;
+  --gut-hell: #e3f5e9;
+  --gefahr: #b42318;
+  --fokus: #2563eb;
+  --radius: 14px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1319;
+    --karte: #18212b;
+    --text: #f1f5f9;
+    --text2: #a3afbb;
+    --linie: #2e3b49;
+    --feld: #111a23;
+    --kopf: #0a0f14;
+    --akzent-hell: #3a3010;
+    --gut: #4ade80;
+    --gut-hell: #12301d;
+    --gefahr: #f87171;
+    --fokus: #60a5fa;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+html.gesperrt, html.gesperrt body { overflow: hidden; }
+body {
+  margin: 0;
+  font: 17px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Kopfzeile */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--kopf); color: var(--kopf-text);
+  padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+}
+.topbar h1 { font-size: 19px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#untertitel { font-size: 15px; opacity: .85; white-space: nowrap; }
+
+main { padding: 12px 12px 24px; max-width: 720px; margin: 0 auto; }
+
+/* Karten */
+.karte {
+  background: var(--karte); border-radius: var(--radius);
+  padding: 14px; margin-bottom: 12px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.07);
+}
+.karte h2 { font-size: 18px; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.karte h2 small { font-weight: 500; color: var(--text2); font-size: 14px; }
+.hinweis { color: var(--text2); font-size: 14px; margin: 6px 0; }
+.leer { color: var(--text2); text-align: center; padding: 16px 8px; }
+.fuss { text-align: center; color: var(--text2); font-size: 13px; }
+
+/* Eingabefelder */
+label { display: block; font-size: 14px; color: var(--text2); margin: 8px 0; }
+input, textarea, select {
+  display: block; width: 100%; margin-top: 4px;
+  font: inherit; font-size: 17px; color: var(--text);
+  background: var(--feld); border: 1px solid var(--linie); border-radius: 10px;
+  padding: 10px 12px; min-height: 46px;
+}
+textarea { resize: vertical; line-height: 1.35; }
+input[type="time"], input[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; }
+input::-webkit-date-and-time-value { text-align: left; }
+input:focus, textarea:focus { outline: 2px solid var(--fokus); outline-offset: 0; border-color: transparent; }
+input[type="radio"], input[type="checkbox"] { width: auto; min-height: 0; display: inline-block; margin: 0; }
+.raster2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.raster2 > label { min-width: 0; }
+
+/* Knöpfe */
+button, .knopf {
+  font: inherit; font-size: 16px; color: var(--text); text-decoration: none; text-align: center;
+  background: var(--feld); border: 1px solid var(--linie); border-radius: 12px;
+  padding: 11px 14px; min-height: 48px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  touch-action: manipulation;
+}
+button:active, .knopf:active { transform: scale(.98); }
+button:disabled { opacity: .45; }
+button.primaer, .knopf.primaer { background: var(--akzent); color: var(--akzent-text); border-color: transparent; font-weight: 700; }
+button.gefahr { color: var(--gefahr); }
+button.leise { background: transparent; border-color: transparent; }
+button.breit { width: 100%; margin-top: 8px; }
+.knopfreihe { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.knopfreihe > * { flex: 1 1 auto; }
+.knopfreihe.senkrecht { flex-direction: column; }
+
+.riesig {
+  display: flex; flex-direction: column; width: 100%;
+  min-height: 112px; padding: 14px;
+  font-size: 25px; font-weight: 800; line-height: 1.15;
+  background: var(--akzent); color: var(--akzent-text);
+  border: none; border-radius: 18px;
+  box-shadow: 0 3px 0 rgba(0,0,0,.2);
+}
+.riesig small { display: block; font-size: 14px; font-weight: 500; margin-top: 6px; opacity: .75; }
+
+/* Jetzt-Karte */
+.jetzt { border: 2px solid var(--akzent); }
+.jetzt-kopf { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 18px; }
+.jetzt-kopf .uhr { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--text2); font-size: 16px; }
+.marke { background: var(--akzent-hell); color: var(--text); border-radius: 999px; padding: 1px 9px; font-size: 13px; font-weight: 600; }
+.mini-raster {
+  display: grid; grid-template-columns: auto 1fr 1fr; gap: 4px 10px;
+  margin-top: 12px; font-size: 15px; align-items: center;
+}
+.mini-raster b { font-weight: 600; color: var(--text2); font-size: 13px; }
+.mini-raster span { font-variant-numeric: tabular-nums; color: var(--text2); }
+.mini-raster span.ok { color: var(--gut); font-weight: 700; }
+.mini-raster span.dran { color: var(--text); font-weight: 700; text-decoration: underline; text-decoration-color: var(--akzent); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.route { margin: 10px 0 0; font-weight: 600; }
+.route small { font-weight: 400; color: var(--text2); }
+.rueck { width: 100%; margin-top: 6px; color: var(--fokus); font-size: 15px; }
+
+/* Arbeitszeit-Knöpfe */
+.az-knoepfe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.az-knoepfe button { flex-direction: column; gap: 2px; min-height: 64px; padding: 8px 4px; background: var(--karte); }
+.az-knoepfe button b { font-size: 14px; }
+.az-knoepfe button span { font-size: 17px; font-variant-numeric: tabular-nums; color: var(--text2); }
+.az-knoepfe button.gesetzt span { color: var(--gut); font-weight: 700; }
+.az-knoepfe button.hervor { border: 2px solid var(--akzent); }
+
+/* Hinweis: auf den Home-Bildschirm legen */
+.install-hinweis { border: 2px dashed var(--akzent); }
+.install-hinweis ol { margin: 0; padding-left: 22px; }
+.install-hinweis li { margin: 8px 0; }
+.install-hinweis small { color: var(--text2); font-size: 14px; }
+.install-hinweis button { margin-top: 4px; padding-left: 0; color: var(--text2); font-size: 15px; }
+
+/* Banner */
+.banner { background: var(--akzent-hell); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 15px; }
+.banner span { flex: 1 1 180px; }
+
+/* Sprechen */
+.sprechen textarea { min-height: 92px; }
+#mikro.aktiv { background: var(--gefahr); color: #fff; border-color: transparent; }
+details { margin-top: 8px; font-size: 14px; color: var(--text2); }
+details summary { cursor: pointer; color: var(--fokus); padding: 6px 0; }
+details ul { margin: 4px 0 0; padding-left: 20px; }
+.ergebnis { background: var(--gut-hell); border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 15px; }
+.ergebnis ul { margin: 4px 0 0; padding-left: 20px; }
+.warnung { background: var(--akzent-hell); border-radius: 10px; padding: 10px 12px; margin: 10px 0 0; font-size: 15px; }
+
+/* Fahrzeugart */
+fieldset.chips { border: 0; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+fieldset.chips legend { font-size: 14px; color: var(--text2); margin-bottom: 6px; padding: 0; }
+.chip { margin: 0; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span { display: inline-block; padding: 9px 12px; border-radius: 999px; border: 1px solid var(--linie); background: var(--feld); color: var(--text); font-size: 15px; }
+.chip input:checked + span { background: var(--akzent); color: var(--akzent-text); border-color: transparent; font-weight: 700; }
+.chip input:focus-visible + span { outline: 2px solid var(--fokus); }
+
+/* Arbeitszeit-Tabelle */
+.zeitzeilen { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 6px 8px; align-items: center; }
+.zeitzeilen > span { font-size: 14px; color: var(--text2); }
+.zeitzeilen input { margin-top: 0; min-width: 0; }
+
+/* Fahrten */
+.fahrt { border: 1px solid var(--linie); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
+.fahrt.offen { border-color: var(--akzent); }
+.fahrt-kopf {
+  width: 100%; border: 0; border-radius: 0; background: transparent;
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: 0 10px;
+  text-align: left; justify-content: stretch; align-items: center; padding: 10px 12px;
+}
+.fahrt-kopf b { grid-row: 1 / 3; font-size: 16px; }
+.fahrt-kopf .fk-route { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fahrt-kopf .fk-zeiten { font-size: 13px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.fahrt-inhalt { padding: 0 12px 12px; }
+.zeitgitter { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px 8px; align-items: center; margin-bottom: 4px; }
+.zeitgitter b { font-size: 13px; color: var(--text2); font-weight: 600; }
+.zeitgitter input { margin-top: 0; min-width: 0; }
+
+/* Wiegenoten */
+.bilder { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.bild { padding: 0; min-height: 0; border-radius: 10px; overflow: hidden; display: block; position: relative; aspect-ratio: 3 / 4; background: #ddd; }
+.bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bild span { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; padding: 3px 6px; text-align: left; }
+
+/* Unterschriften */
+.unterschrift { margin-top: 10px; }
+.unterschrift > b { display: block; font-size: 15px; margin-bottom: 6px; }
+.sig-bild { display: block; width: 100%; max-width: 360px; aspect-ratio: 3 / 1; object-fit: contain; background: #fff; border: 1px solid var(--linie); border-radius: 10px; }
+.sig-leer { border: 1px dashed var(--linie); border-radius: 10px; padding: 18px; text-align: center; color: var(--text2); font-size: 14px; }
+
+/* Liste */
+.liste { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.eintrag { flex-direction: column; align-items: stretch; text-align: left; background: var(--karte); gap: 2px; padding: 12px 14px; }
+.eintrag.aktiv { border: 2px solid var(--akzent); }
+.e-oben { display: flex; justify-content: space-between; gap: 8px; }
+.e-oben span { color: var(--text2); font-variant-numeric: tabular-nums; }
+.e-unten { font-size: 14px; color: var(--text2); }
+
+/* Einstellungen */
+.logo-zeile img { display: block; max-width: 220px; max-height: 90px; background: #fff; border-radius: 8px; padding: 4px; margin: 8px 0; }
+.schalter { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; color: var(--text); }
+.schalter input { width: 24px; height: 24px; flex: none; margin-top: 1px; accent-color: var(--akzent); }
+
+/* Reiter unten */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  background: var(--karte); border-top: 1px solid var(--linie);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar button {
+  border: 0; border-radius: 0; background: transparent; min-height: 60px;
+  font-size: 12px; flex-direction: column; gap: 2px; color: var(--text2);
+}
+.tabbar button[aria-current="page"] { color: var(--text); font-weight: 700; }
+.tabbar button[aria-current="page"] svg { color: var(--akzent); }
+.tabbar svg { width: 25px; height: 25px; }
+
+/* Meldungen, Fenster, Laden */
+#toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 40;
+  background: #111827; color: #fff; padding: 11px 16px; border-radius: 12px;
+  font-size: 15px; max-width: calc(100% - 32px); box-shadow: 0 4px 16px rgba(0,0,0,.25);
+}
+#overlay, #laden {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(10, 15, 20, .62);
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px);
+}
+#overlay[hidden], #laden[hidden], #toast[hidden] { display: none; }
+.ov-box {
+  background: var(--karte); color: var(--text); border-radius: 18px; padding: 16px;
+  width: 100%; max-width: 560px; max-height: 100%; overflow: auto;
+}
+.ov-box h2 { margin: 0 0 6px; font-size: 19px; }
+.ov-bild { max-width: 900px; }
+.ov-bild img { display: block; width: 100%; max-height: 64vh; object-fit: contain; background: #fff; border-radius: 10px; }
+.sig-box { max-width: 900px; }
+.sig-flaeche { position: relative; background: #fff; border-radius: 12px; border: 1px solid #c9d1d9; height: min(52vh, 300px); }
+.sig-flaeche canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+.sig-linie { position: absolute; left: 6%; right: 6%; bottom: 26%; border-bottom: 2px solid #9aa5b1; pointer-events: none; }
+.sig-x { position: absolute; left: 3%; bottom: calc(26% + 2px); color: #9aa5b1; font-size: 22px; pointer-events: none; }
+.laden-box { background: var(--karte); color: var(--text); padding: 18px 22px; border-radius: 14px; display: flex; align-items: center; gap: 12px; }
+.kreisel { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--linie); border-top-color: var(--akzent); animation: dreh .8s linear infinite; }
+@keyframes dreh { to { transform: rotate(360deg); } }

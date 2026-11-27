@@ -1,0 +1,6 @@
+# Firmendaten bleiben nur auf dem Mac – nicht veröffentlichen
+vorbelegung.js
+vorbelegung/
+
+# macOS
+.DS_Store

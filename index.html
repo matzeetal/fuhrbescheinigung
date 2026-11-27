@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d2733">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fuhrschein">
+  <meta name="format-detection" content="telephone=no">
+  <title>Fuhrbescheinigung</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css?v=1.3">
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="titel">Fuhrbescheinigung</h1>
+    <span id="untertitel"></span>
+  </header>
+
+  <main id="ansicht" aria-live="polite">
+    <p class="leer">Wird geladen …</p>
+  </main>
+
+  <nav class="tabbar" aria-label="Bereiche">
+    <button type="button" data-tab="aktuell" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5M8 12h8M8 16h8M8 8h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Aktuell
+    </button>
+    <button type="button" data-tab="liste">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      Alle
+    </button>
+    <button type="button" data-tab="einstellungen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Einstellungen
+    </button>
+  </nav>
+
+  <div id="toast" role="status" hidden></div>
+  <div id="overlay" hidden></div>
+  <div id="laden" hidden><div class="laden-box"><span class="kreisel"></span><span id="laden-text">Bitte warten …</span></div></div>
+
+  <!-- Unsichtbare Auswahlfelder für Kamera, Fotos, Logo und Sicherung -->
+  <input type="file" id="kamera-eingabe" accept="image/*" capture="environment" hidden>
+  <input type="file" id="foto-eingabe" accept="image/*" multiple hidden>
+  <input type="file" id="logo-eingabe" accept="image/*" hidden>
+  <input type="file" id="sicherung-eingabe" accept=".json,application/json,text/plain" hidden>
+
+  <script>
+    // Notbremse: Ist die App nach 12 Sekunden nicht gestartet, „Neu laden“ anbieten.
+    setTimeout(function () {
+      var a = document.getElementById('ansicht');
+      if (window.appGestartet || !a || !/Wird geladen/.test(a.textContent)) return;
+      a.innerHTML = '<section class="karte"><h2>Die App startet nicht</h2><p class="hinweis">Bitte einmal neu laden. Hilft das nicht, gib Claude Bescheid.</p><button class="riesig" onclick="location.reload()">Neu laden</button></section>';
+    }, 12000);
+  </script>
+  <!-- vorbelegung.js (Firmendaten) gibt es nur auf dem Mac; app.js lädt sie, falls vorhanden. -->
+  <script src="sprache.js?v=1.3"></script>
+  <script src="pdf.js?v=1.3"></script>
+  <script src="app.js?v=1.3"></script>
+</body>
+</html>
