@@ -140,6 +140,20 @@ button.breit { width: 100%; margin-top: 8px; }
 .az-knoepfe button span { font-size: 17px; font-variant-numeric: tabular-nums; color: var(--text2); }
 .az-knoepfe button.gesetzt span { color: var(--gut); font-weight: 700; }
 .az-knoepfe button.hervor { border: 2px solid var(--akzent); }
+.az-knoepfe button.pause-zeile { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; gap: 10px; min-height: 48px; padding: 8px 14px; text-align: left; }
+.az-knoepfe button.pause-zeile span { font-size: 15px; }
+.az-knoepfe button.pause-zeile b { color: var(--fokus); white-space: nowrap; }
+.pause-laeuft { width: 100%; margin-bottom: 10px; justify-content: space-between; text-align: left; background: var(--akzent-hell); border-color: var(--akzent); font-size: 15px; }
+.pause-laeuft b { white-space: nowrap; }
+
+/* Fenster: Pausen anpassen */
+.pause-feld { border: 1px solid var(--linie); border-radius: 12px; padding: 4px 12px 12px; margin: 10px 0; min-width: 0; }
+.pause-feld legend { font-size: 15px; font-weight: 700; padding: 0 4px; }
+.pause-raster { display: grid; grid-template-columns: 1fr 1fr 84px; gap: 8px; }
+.pause-raster label { min-width: 0; margin: 4px 0; }
+.pause-raster input { min-width: 0; padding: 10px 8px; }
+.pause-schnell { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pause-schnell button { flex: 1 1 auto; min-height: 44px; padding: 8px 10px; font-size: 15px; }
 
 /* Hinweis: auf den Home-Bildschirm legen */
 .install-hinweis { border: 2px dashed var(--akzent); }
@@ -196,6 +210,11 @@ fieldset.chips legend { font-size: 14px; color: var(--text2); margin-bottom: 6px
 .bilder { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .bild { padding: 0; min-height: 0; border-radius: 10px; overflow: hidden; display: block; position: relative; aspect-ratio: 3 / 4; background: #ddd; }
 .bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Vorschau nicht gedrückt halten und als Foto verschicken – weitergegeben wird nur das PDF */
+.bild img, .ov-bild img { pointer-events: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.bild { -webkit-touch-callout: none; }
+.bild em { position: absolute; top: 6px; right: 6px; background: var(--gefahr); color: #fff; font: 700 11px/1 -apple-system, BlinkMacSystemFont, sans-serif; padding: 4px 6px; border-radius: 6px; }
+@media (prefers-color-scheme: dark) { .bild em { color: #17130a; } }
 .bild span { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; padding: 3px 6px; text-align: left; }
 
 /* Unterschriften */

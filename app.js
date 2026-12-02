@@ -3,7 +3,7 @@
  * Fuhrbescheinigung – die App.
  * Alle Daten bleiben im Speicher dieses Geräts (IndexedDB). Nichts wird ins Internet geschickt.
  */
-const VERSION = '1.3';
+const VERSION = '1.4';
 
 /* ================= Start-Protokoll ================= */
 // Im Heimnetz-Betrieb meldet die App dem Mac, wie weit der Start ist (nur Schritte und Fehler, keine Daten).
@@ -112,6 +112,17 @@ function neueFahrt(vorlage) {
 function minuten(t) { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
 function dauer(von, bis) { const a = minuten(von), b = minuten(bis); if (a == null || b == null) return 0; let d = b - a; if (d < 0) d += 1440; return d; }
 function pausenMinuten(d) { return dauer(d.pause1Von, d.pause1Bis) + dauer(d.pause2Von, d.pause2Bis) + (parseInt(d.pauseMin, 10) || 0); }
+// Eingetragene Pausen mit Uhrzeit (eine laufende Pause hat noch kein Ende)
+function pausenListe(d) {
+  return [['pause1Von', 'pause1Bis'], ['pause2Von', 'pause2Bis']]
+    .map(([v, b]) => ({ von: d[v] || '', bis: d[b] || '' })).filter((p) => p.von || p.bis);
+}
+const laufendePause = (d) => pausenListe(d).find((p) => p.von && !p.bis) || null;
+function pauseText(p) {
+  if (p.von && p.bis) return `${p.von}–${p.bis} (${dauer(p.von, p.bis)} min)`;
+  return p.von ? `läuft seit ${p.von}` : `bis ${p.bis} (Beginn fehlt)`;
+}
+function uhrAus(min) { const m = ((min % 1440) + 1440) % 1440; return `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`; }
 function berechneStunden(d) {
   if (!d.arbeitVon || !d.arbeitBis) return '';
   const m = Math.max(0, dauer(d.arbeitVon, d.arbeitBis) - pausenMinuten(d));
@@ -330,8 +341,10 @@ function htmlJetzt() {
     return `<span class="${wert ? 'ok' : dran ? 'dran' : ''}">${wert || (dran ? 'jetzt' : '–')}</span>`;
   };
   const fotoFahrt = f || d.fahrten[d.fahrten.length - 1];
+  const pause = laufendePause(d);
   return `<section class="karte jetzt" id="jetzt">
     <div class="jetzt-kopf"><b>Fahrt ${n.index + 1}</b>${n.neu && d.fahrten.length ? '<span class="marke">neu</span>' : ''}<span class="uhr" id="uhr">${jetzt()} Uhr</span></div>
+    ${pause ? `<button class="pause-laeuft" data-aktion="pauseAnpassen">⏸ Pause läuft seit ${esc(pause.von)} Uhr<b>Beenden / anpassen</b></button>` : ''}
     <button class="riesig" data-aktion="schritt">${s.text}<small>Tippen trägt die Uhrzeit ein</small></button>
     <div class="mini-raster">
       <span></span><b>Ankunft</b><b>Abfahrt</b>
@@ -358,10 +371,13 @@ function pausenStand(d) {
 function htmlAzKnoepfe() {
   const d = S.doc;
   const p = pausenStand(d);
+  const pausen = pausenListe(d).map(pauseText);
+  if (parseInt(d.pauseMin, 10)) pausen.push(`${parseInt(d.pauseMin, 10)} min ohne Uhrzeit`);
   return `<div class="az-knoepfe" id="az-knoepfe">
     <button data-aktion="azJetzt" data-feld="arbeitVon" class="${d.arbeitVon ? 'gesetzt' : 'hervor'}"><b>Arbeitsbeginn</b><span>${d.arbeitVon || 'jetzt'}</span></button>
-    <button data-aktion="pauseJetzt" class="${p.feld && p.feld.endsWith('Bis') ? 'hervor' : ''}"${p.feld ? '' : ' disabled'}><b>${p.titel}</b><span>${esc(p.info)}</span></button>
+    <button data-aktion="pauseJetzt" class="${p.feld && p.feld.endsWith('Bis') ? 'hervor' : ''}"><b>${p.titel}</b><span>${esc(p.info)}</span></button>
     <button data-aktion="azJetzt" data-feld="arbeitBis" class="${d.arbeitBis ? 'gesetzt' : ''}"><b>Feierabend</b><span>${d.arbeitBis || 'jetzt'}</span></button>
+    <button class="pause-zeile" data-aktion="pauseAnpassen"><span>${pausen.length ? `Pause: ${esc(pausen.join(' · '))}` : 'Keine Pause eingetragen'}</span><b>${pausen.length ? '✎ Anpassen' : '+ Nachtragen'}</b></button>
   </div>`;
 }
 
@@ -494,8 +510,8 @@ function htmlWiegenoten() {
     <h2>Wiegenoten <small>${S.bilder.length || ''}</small></h2>
     ${S.bilder.length ? `<div class="bilder">${S.bilder.map((b, i) => {
       const nr = b.fahrtId ? fahrtNummer(b.fahrtId) : null;
-      return `<button class="bild" data-aktion="bildAnsehen" data-id="${b.id}"><img src="${bufUrl(b.buf)}" alt="Wiegenote ${i + 1}"><span>${i + 1}${nr ? ` · Fahrt ${nr}` : ''}</span></button>`;
-    }).join('')}</div>` : '<p class="hinweis">Fotografiere die Wiegenote – sie kommt automatisch hinten ans PDF.</p>'}
+      return `<button class="bild" data-aktion="bildAnsehen" data-id="${b.id}"><img src="${bufUrl(b.buf)}" alt="Wiegenote ${i + 1}" draggable="false"><em>PDF</em><span>${i + 1}${nr ? ` · Fahrt ${nr}` : ''}</span></button>`;
+    }).join('')}</div>` : '<p class="hinweis">Fotografiere die Wiegenote oder wähle ein Foto – die App macht ein PDF daraus und hängt es hinten an die Fuhrbescheinigung.</p>'}
     <div class="knopfreihe">
       <button class="primaer" data-aktion="kamera">📷 Fotografieren</button>
       <button data-aktion="fotoWaehlen">Aus Fotos wählen</button>
@@ -802,15 +818,17 @@ const aktionen = {
 
   pauseJetzt() {
     const p = pausenStand(S.doc);
-    if (!p.feld) return;
+    if (!p.feld) { pausenFenster(); return; }
     const zeit = jetzt();
     const text = p.feld.endsWith('Von') ? 'Pause beginnt' : 'Pause endet';
     merkeRueck({ art: 'doc', feld: p.feld, vorher: '', text: `${text} ${zeit}` });
     S.doc[p.feld] = zeit;
     speichern(true);
     renderAktuell();
-    toast(`${text}: ${zeit} Uhr`);
+    const min = p.feld.endsWith('Bis') ? dauer(S.doc[p.feld.replace('Bis', 'Von')], zeit) : null;
+    toast(`${text}: ${zeit} Uhr${min != null ? ` · ${min} min` : ''}`);
   },
+  pauseAnpassen: () => pausenFenster(),
 
   sprechenFokus() {
     const k = $('#sprechen');
@@ -910,19 +928,22 @@ const aktionen = {
     const optionen = S.doc.fahrten.map((f, i) => `<option value="${f.id}"${f.id === bild.fahrtId ? ' selected' : ''}>Fahrt ${i + 1}${f.ladestelle || f.baustellenOrt ? ` – ${esc([f.ladestelle, f.baustellenOrt].filter(Boolean).join(' → '))}` : ''}</option>`).join('');
     const ov = oeffneOverlay(`<div class="ov-box ov-bild">
       <h2>Wiegenote ${nr}${fNr ? ` · Fahrt ${fNr}` : ''}</h2>
-      <img src="${bufUrl(bild.buf)}" alt="Wiegenote ${nr}">
+      <img src="${bufUrl(bild.buf)}" alt="Wiegenote ${nr}" draggable="false">
       <label>Gehört zu<select id="bild-fahrt"><option value="">keiner bestimmten Fahrt</option>${optionen}</select></label>
+      <div class="knopfreihe senkrecht"><button class="primaer" data-x="teilen">Als PDF weitergeben</button></div>
       <div class="knopfreihe">
         <button class="gefahr" data-x="loeschen">Löschen</button>
-        <button class="primaer" data-x="zu">Schließen</button>
+        <button data-x="zu">Schließen</button>
       </div></div>`);
     $('#bild-fahrt', ov).addEventListener('change', async (e) => {
       bild.fahrtId = e.target.value || null;
       await DB.put('bilder', bild);
+      renderAktuell();
     });
     ov.onclick = async (e) => {
       const x = e.target.closest('[data-x]');
       if (!x && e.target !== ov) return;
+      if (x && x.dataset.x === 'teilen') { await wiegenoteTeilen(bild); return; }
       if (x && x.dataset.x === 'loeschen') {
         if (!confirm(`Wiegenote ${nr} löschen?`)) return;
         await DB.del('bilder', bild.id);
@@ -975,6 +996,108 @@ const aktionen = {
   sicherungErstellen: () => sicherungErstellen(),
   sicherungEinspielen() { const i = $('#sicherung-eingabe'); i.value = ''; i.click(); },
 };
+
+/* ================= Pausen nachträglich anpassen ================= */
+function pausenFenster() {
+  const d = S.doc;
+  if (!d) return;
+  const vorhanden = pausenListe(d);
+  const block = (i) => {
+    const p = vorhanden[i] || { von: '', bis: '' };
+    return `<fieldset class="pause-feld" data-p="${i}"><legend>Pause ${i + 1}</legend>
+      <div class="pause-raster">
+        <label>von<input type="time" data-k="von" value="${esc(p.von)}"></label>
+        <label>bis<input type="time" data-k="bis" value="${esc(p.bis)}"></label>
+        <label>Minuten<input type="text" inputmode="numeric" data-k="min" autocomplete="off" value="${p.von && p.bis ? dauer(p.von, p.bis) : ''}"></label>
+      </div>
+      <div class="pause-schnell">
+        ${[15, 30, 45].map((m) => `<button data-x="min" data-min="${m}">${m} min</button>`).join('')}
+        <button class="leise gefahr" data-x="leeren">Entfernen</button>
+      </div></fieldset>`;
+  };
+  const ov = oeffneOverlay(`<div class="ov-box" id="pausen-fenster">
+    <h2>Pausen anpassen</h2>
+    <p class="hinweis">Zu lang gelaufen? „bis“ ändern oder die echten Minuten eintragen – das Ende rechnet die App aus.</p>
+    ${block(0)}${block(1)}
+    <label>Pause ohne Uhrzeit (Min.)<input type="text" inputmode="numeric" id="pause-ohne" autocomplete="off" value="${esc(d.pauseMin)}"></label>
+    <p class="hinweis" id="pausen-summe"></p>
+    <p class="warnung" id="pausen-fehler" role="alert" hidden></p>
+    <div class="knopfreihe">
+      <button data-x="zu">Abbrechen</button>
+      <button class="primaer" data-x="ok">Speichern</button>
+    </div></div>`);
+  const feld = (i, k) => $(`[data-p="${i}"] [data-k="${k}"]`, ov);
+  const ohne = $('#pause-ohne', ov);
+  const meldung = (text) => { const m = $('#pausen-fehler', ov); m.textContent = text; m.hidden = !text; };
+  const entwurf = () => {
+    const l = [0, 1].map((i) => ({ nr: i + 1, von: feld(i, 'von').value, bis: feld(i, 'bis').value })).filter((p) => p.von || p.bis);
+    return { liste: l, ohne: parseInt(ohne.value, 10) || 0 };
+  };
+  const summe = () => {
+    const e = entwurf();
+    const min = e.liste.reduce((s, p) => s + dauer(p.von, p.bis), 0) + e.ohne;
+    const std = berechneStunden({ arbeitVon: d.arbeitVon, arbeitBis: d.arbeitBis, pauseMin: min });
+    $('#pausen-summe', ov).innerHTML = `Pause gesamt: <b>${min} min</b>${d.stunden
+      ? ` · Stunden von Hand eingetragen (${esc(d.stunden)}) – die ändern sich dadurch nicht.`
+      : std ? ` · Stunden: <b>${std}</b>` : ''}`;
+  };
+  const minutenZeigen = (i) => {
+    const von = feld(i, 'von').value, bis = feld(i, 'bis').value;
+    feld(i, 'min').value = von && bis ? dauer(von, bis) : '';
+  };
+  const minutenSetzen = (i, n) => {
+    const von = feld(i, 'von').value, bis = feld(i, 'bis').value;
+    if (von) feld(i, 'bis').value = uhrAus(minuten(von) + n);
+    else if (bis) feld(i, 'von').value = uhrAus(minuten(bis) - n);
+    else { meldung(`Trag bei Pause ${i + 1} zuerst ein, wann sie begonnen hat – oder nimm „Pause ohne Uhrzeit“.`); return false; }
+    return true;
+  };
+  ov.firstElementChild.addEventListener('input', (e) => {
+    meldung('');
+    const block = e.target.closest('[data-p]');
+    if (block) {
+      const i = Number(block.dataset.p);
+      if (e.target.dataset.k === 'min') {
+        const n = parseInt(e.target.value, 10);
+        if (n > 0 && n <= 720) minutenSetzen(i, n);
+      } else minutenZeigen(i);
+    }
+    summe();
+  });
+  ov.firstElementChild.addEventListener('change', (e) => {
+    const block = e.target.closest('[data-p]');
+    if (block && e.target.dataset.k === 'min') minutenZeigen(Number(block.dataset.p));
+  });
+  ov.onclick = (e) => {
+    const x = e.target.closest('[data-x]');
+    if (!x) return;
+    const block = x.closest('[data-p]');
+    const i = block ? Number(block.dataset.p) : null;
+    if (x.dataset.x === 'zu') { schliesseOverlay(); return; }
+    if (x.dataset.x === 'min') { meldung(''); if (minutenSetzen(i, Number(x.dataset.min))) minutenZeigen(i); summe(); return; }
+    if (x.dataset.x === 'leeren') { meldung(''); ['von', 'bis', 'min'].forEach((k) => { feld(i, k).value = ''; }); summe(); return; }
+    // Speichern
+    const en = entwurf();
+    for (const [j, p] of en.liste.entries()) {
+      if (!p.von) { meldung(`Bei Pause ${p.nr} fehlt der Beginn.`); return; }
+      if (!p.bis && j < en.liste.length - 1) { meldung(`Bei Pause ${p.nr} fehlt das Ende.`); return; }
+      if (p.bis && dauer(p.von, p.bis) > 720) { meldung(`Bei Pause ${p.nr} liegt das Ende vor dem Beginn.`); return; }
+    }
+    const liste = en.liste.filter((p) => !p.bis || dauer(p.von, p.bis) > 0);
+    if (liste.length === 2 && en.ohne) { meldung('Auf der Fuhrbescheinigung ist nur Platz für zwei Pausen. Bitte die Minuten ohne Uhrzeit in eine der Pausen einrechnen.'); return; }
+    [0, 1].forEach((k) => {
+      d[`pause${k + 1}Von`] = liste[k] ? liste[k].von : '';
+      d[`pause${k + 1}Bis`] = liste[k] ? liste[k].bis : '';
+    });
+    d.pauseMin = en.ohne ? String(en.ohne) : '';
+    S.rueck = null;
+    speichern(true);
+    schliesseOverlay();
+    renderAktuell();
+    toast(laufendePause(d) ? 'Gespeichert – Pause läuft noch' : `Pause gesamt: ${pausenMinuten(d)} min`);
+  };
+  summe();
+}
 
 /* ================= Spracheingabe (Mikrofon-Knopf) ================= */
 let erkennung = null;
@@ -1139,15 +1262,15 @@ function druckdaten() {
     unterschriftFahrer: d.unterschriftFahrer, unterschriftKunde: d.unterschriftKunde,
     wiegenoten: wn.map((w) => {
       const f = w.fahrt ? d.fahrten[w.fahrt - 1] : null;
-      const route = f && (f.ladestelle || f.baustellenOrt) ? ` (${[f.ladestelle, f.baustellenOrt].filter(Boolean).join(' → ')})` : '';
+      const route = f && (f.ladestelle || f.baustellenOrt) ? ` (${[f.ladestelle, f.baustellenOrt].filter(Boolean).join(' – ')})` : '';
       return { buf: w.buf, text: `Wiegenote ${w.nr} von ${wn.length} · Fuhrbescheinigung Nr. ${d.nr} vom ${datum}${w.fahrt ? ` · Fahrt ${w.fahrt}${route}` : ''} · Foto vom ${uhrzeitVon(w.erstellt)} Uhr` };
     }),
     erstellt: new Date(),
   };
 }
-function pdfName(nurWiegenoten) {
+function pdfName(nurWiegenoten, einzelNr) {
   const d = S.doc;
-  const teile = [nurWiegenoten ? 'Wiegenoten' : 'Fuhrbescheinigung', d.datum, d.nr ? `Nr${d.nr}` : '', d.empfaenger].filter(Boolean).join('_');
+  const teile = [einzelNr ? `Wiegenote-${einzelNr}` : nurWiegenoten ? 'Wiegenoten' : 'Fuhrbescheinigung', d.datum, d.nr ? `Nr${d.nr}` : '', d.empfaenger].filter(Boolean).join('_');
   return `${teile.replace(/[^\p{L}\p{N}._-]+/gu, '_').replace(/_+/g, '_').replace(/^_|_$/g, '').slice(0, 90)}.pdf`;
 }
 async function pdfErstellen(nurWiegenoten) {
@@ -1157,6 +1280,19 @@ async function pdfErstellen(nurWiegenoten) {
   let bytes;
   try { bytes = PDF.fuhrbescheinigung(druckdaten(), { nurWiegenoten }); } catch (e) { fehler(e); return; }
   const datei = new File([bytes], pdfName(nurWiegenoten), { type: 'application/pdf' });
+  window.__letztesPdf = datei; // für Tests
+  await teileDatei(datei, 'PDF ist fertig');
+}
+// Eine einzelne Wiegenote als PDF (Fotos selbst gibt die App nicht weiter)
+async function wiegenoteTeilen(bild) {
+  const i = S.bilder.indexOf(bild);
+  if (i < 0) return;
+  let bytes;
+  try {
+    const daten = druckdaten();
+    bytes = PDF.fuhrbescheinigung({ ...daten, wiegenoten: [daten.wiegenoten[i]] }, { nurWiegenoten: true });
+  } catch (e) { fehler(e); return; }
+  const datei = new File([bytes], pdfName(true, i + 1), { type: 'application/pdf' });
   window.__letztesPdf = datei; // für Tests
   await teileDatei(datei, 'PDF ist fertig');
 }
@@ -1268,7 +1404,7 @@ async function bilderHinzufuegen(dateien, fahrtId) {
     await speichern(true);
     versteckeLaden();
     const nr = fahrtId ? fahrtNummer(fahrtId) : null;
-    toast(`${dateien.length > 1 ? `${dateien.length} Wiegenoten` : 'Wiegenote'} gespeichert${nr ? ` (Fahrt ${nr})` : ''}`);
+    toast(`${dateien.length > 1 ? `${dateien.length} Wiegenoten` : 'Wiegenote'} als PDF gespeichert${nr ? ` (Fahrt ${nr})` : ''}`);
   } catch (e) { fehler(e); }
   versteckeLaden();
   renderAktuell();

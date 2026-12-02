@@ -2,7 +2,7 @@
  * Offline-Speicher: legt die App-Dateien auf dem Handy ab, damit sie auch ohne Netz startet.
  * Neue Versionen werden im Hintergrund geholt und sind beim nächsten Start da.
  */
-const CACHE = 'fuhrbescheinigung-v4';
+const CACHE = 'fuhrbescheinigung-v5';
 const DATEIEN = [
   './',
   'index.html',
